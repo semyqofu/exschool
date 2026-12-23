@@ -1,0 +1,834 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Exschool — электронный дневник в дизайне Material 3 Expressive</title>
+  <meta name="description" content="Exschool — лёгкий Android-клиент для электронного дневника Моя школа (gosuslugi.ru/school) на Kotlin и Jetpack Compose в дизайне Material 3 Expressive: расписание, домашние задания, оценки с весами, посещаемость и шифрованное хранение сессии AES-256-GCM.">
+  <meta name="theme-color" content="#B34E00" id="metaThemeColor">
+  <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
+  <script>
+    try {
+      var savedTheme = localStorage.getItem('exschool-theme');
+      if (savedTheme === 'light' || savedTheme === 'dark') {
+        document.documentElement.setAttribute('data-theme', savedTheme);
+      }
+      var savedPalette = localStorage.getItem('exschool-palette');
+      if (savedPalette === 'terracotta' || savedPalette === 'sky' || savedPalette === 'sage' || savedPalette === 'berry') {
+        document.documentElement.setAttribute('data-palette', savedPalette);
+      } else {
+        document.documentElement.setAttribute('data-palette', 'terracotta');
+      }
+    } catch (_) {
+      document.documentElement.setAttribute('data-palette', 'terracotta');
+    }
+  </script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Roboto+Flex:opsz,wght@8..144,400..800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css?v=1">
+</head>
+<body>
+  <!-- Decorative MD3 Expressive backdrop shapes -->
+  <div class="ambient-layer" aria-hidden="true">
+    <div class="ambient-orb ambient-orb--primary"></div>
+    <div class="ambient-orb ambient-orb--secondary"></div>
+    <svg class="ambient-shape ambient-shape--top" viewBox="0 0 108 108">
+      <path d="M54.00,21.50C57.63,21.50 58.89,27.58 63.06,29.10C67.24,30.62 72.11,26.77 74.89,29.10C77.67,31.43 74.73,36.90 76.95,40.75C79.17,44.60 85.38,44.79 86.01,48.36C86.64,51.93 80.87,54.22 80.10,58.60C79.33,62.98 83.96,67.11 82.15,70.25C80.33,73.39 74.44,71.44 71.03,74.30C67.63,77.16 68.52,83.30 65.12,84.54C61.71,85.78 58.45,80.50 54.00,80.50C49.55,80.50 46.29,85.78 42.88,84.54C39.48,83.30 40.37,77.16 36.97,74.30C33.56,71.44 27.67,73.39 25.85,70.25C24.04,67.11 28.67,62.98 27.90,58.60C27.13,54.22 21.36,51.93 21.99,48.36C22.62,44.79 28.83,44.60 31.05,40.75C33.27,36.90 30.33,31.43 33.11,29.10C35.89,26.77 40.76,30.62 44.94,29.10C49.11,27.58 50.37,21.50 54.00,21.50Z"/>
+    </svg>
+    <svg class="ambient-shape ambient-shape--bottom" viewBox="0 0 200 200">
+      <path d="M198.7,100.0L197.7,106.4L194.0,112.4L186.4,117.2L177.0,120.6L170.4,123.9L169.7,128.9L174.0,136.5L178.6,145.4L180.0,153.5L178.0,159.9L174.1,165.0L168.8,168.8L161.3,169.9L151.9,167.7L143.0,164.3L136.9,164.0L134.2,169.4L132.7,178.8L129.9,188.0L125.2,193.9L119.2,196.7L112.8,197.5L106.3,196.0L100.0,190.7L94.6,182.3L90.1,174.8L85.5,172.9L79.4,177.0L71.7,183.4L63.7,187.6L56.7,187.8L50.7,185.5L45.6,181.4L42.3,175.2L41.9,166.3L43.6,156.4L44.1,149.0L40.1,146.0L31.4,145.8L21.4,145.4L13.7,142.6L9.1,137.6L6.6,131.7L6.1,125.2L8.8,118.1L15.4,111.1L22.8,105.1L26.1,100.0L22.8,94.9L15.4,88.9L8.8,81.9L6.1,74.8L6.6,68.3L9.1,62.4L13.7,57.4L21.4,54.6L31.4,54.2L40.1,54.0L44.1,51.0L43.6,43.6L41.9,33.7L42.3,24.8L45.6,18.6L50.7,14.5L56.7,12.2L63.7,12.4L71.7,16.6L79.4,23.0L85.5,27.1L90.1,25.2L94.6,17.7L100.0,9.3L106.3,4.0L112.8,2.5L119.2,3.3L125.2,6.1L129.9,12.0L132.7,21.2L134.2,30.6L136.9,36.0L143.0,35.7L151.9,32.3L161.3,30.1L168.8,31.2L174.1,35.0L178.0,40.1L180.0,46.5L178.6,54.6L174.0,63.5L169.7,71.1L170.4,76.1L177.0,79.4L186.4,82.8L194.0,87.6L197.7,93.6Z"/>
+    </svg>
+  </div>
+
+  <!-- Top App Bar (MD3 Expressive Floating Pill) -->
+  <header class="top-bar-wrap">
+    <nav class="top-bar" aria-label="Основная навигация">
+      <a class="brand" href="#top">
+        <img class="brand__icon" src="assets/favicon.svg" alt="" width="34" height="34">
+        <span class="brand__name">Exschool</span>
+      </a>
+
+      <div class="top-bar__links">
+        <a class="nav-link" href="#about" data-i18n="nav.about">О проекте</a>
+        <a class="nav-link" href="#features" data-i18n="nav.features">Возможности</a>
+        <a class="nav-link" href="#lab" data-i18n="nav.lab">Интерактив</a>
+        <a class="nav-link" href="#download" data-i18n="nav.download">Скачать</a>
+      </div>
+
+      <div class="top-bar__actions">
+        <button type="button" class="md-icon-btn" id="paletteCycleBtn" aria-label="Сменить палитру" title="Палитра">
+          <span class="accent-dot" aria-hidden="true"></span>
+        </button>
+        <button type="button" class="md-icon-btn" id="langToggle" aria-label="Switch language" title="RU / EN">
+          <span class="lang-badge" id="langLabel">EN</span>
+        </button>
+        <button type="button" class="md-icon-btn" id="themeToggle" aria-label="Переключить тему" title="Тема">
+          <svg class="icon-sun" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="4"></circle>
+            <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l1.41 1.41"></path>
+          </svg>
+          <svg class="icon-moon" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+          </svg>
+        </button>
+        <a class="md-btn md-btn--filled md-btn--compact" href="#download">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+            <polyline points="7 10 12 15 17 10"></polyline>
+            <line x1="12" y1="15" x2="12" y2="3"></line>
+          </svg>
+          <span data-i18n="nav.cta">APK</span>
+        </a>
+      </div>
+    </nav>
+  </header>
+
+  <main id="top" class="page-shell">
+    <!-- Hero Section -->
+    <section class="hero" id="about" aria-labelledby="hero-title">
+      <div class="hero__content">
+        <div class="eyebrow-chip">
+          <svg class="eyebrow-chip__shape" viewBox="0 0 108 108" aria-hidden="true">
+            <path fill="currentColor" d="M54.00,21.50C57.63,21.50 58.89,27.58 63.06,29.10C67.24,30.62 72.11,26.77 74.89,29.10C77.67,31.43 74.73,36.90 76.95,40.75C79.17,44.60 85.38,44.79 86.01,48.36C86.64,51.93 80.87,54.22 80.10,58.60C79.33,62.98 83.96,67.11 82.15,70.25C80.33,73.39 74.44,71.44 71.03,74.30C67.63,77.16 68.52,83.30 65.12,84.54C61.71,85.78 58.45,80.50 54.00,80.50C49.55,80.50 46.29,85.78 42.88,84.54C39.48,83.30 40.37,77.16 36.97,74.30C33.56,71.44 27.67,73.39 25.85,70.25C24.04,67.11 28.67,62.98 27.90,58.60C27.13,54.22 21.36,51.93 21.99,48.36C22.62,44.79 28.83,44.60 31.05,40.75C33.27,36.90 30.33,31.43 33.11,29.10C35.89,26.77 40.76,30.62 44.94,29.10C49.11,27.58 50.37,21.50 54.00,21.50Z"/>
+          </svg>
+          <span data-i18n="hero.eyebrow">Material 3 Expressive · Android 7.0+ · v1.0.0</span>
+        </div>
+
+        <h1 id="hero-title" class="hero__title" data-i18n="hero.title">
+          Школьный дневник в дизайне Material 3 Expressive
+        </h1>
+
+        <p class="hero__subtitle" data-i18n="hero.subtitle">
+          <strong>Exschool</strong> — лёгкий Android-клиент для <strong>«Моя школа»</strong> (<code>gosuslugi.ru/school</code>) на <strong>Kotlin</strong> и <strong>Jetpack Compose</strong>: пружинная физика <code>MotionScheme.expressive()</code>, расписание со свайпами, домашние задания с морфингом карточек, оценки с весами и шифрование сессии <strong>AES-256-GCM</strong>.
+        </p>
+
+        <div class="hero__actions">
+          <a class="md-btn md-btn--filled md-btn--xl" href="https://github.com/semyqofu/exschool/releases/latest" target="_blank" rel="noopener noreferrer">
+            <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+              <polyline points="7 10 12 15 17 10"></polyline>
+              <line x1="12" y1="15" x2="12" y2="3"></line>
+            </svg>
+            <span data-i18n="hero.download">Релизы на GitHub</span>
+          </a>
+
+          <a class="md-btn md-btn--tonal md-btn--xl" href="#lab">
+            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <rect x="4" y="2" width="16" height="20" rx="4"></rect>
+              <line x1="10" y1="18" x2="14" y2="18"></line>
+            </svg>
+            <span data-i18n="hero.tryLab">Скриншоты и расчёт</span>
+          </a>
+
+          <a class="md-btn md-btn--outlined md-btn--xl" href="https://github.com/semyqofu/exschool" target="_blank" rel="noopener noreferrer">
+            <svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true">
+              <path d="M12 2C6.477 2 2 6.484 2 12.017c0 4.425 2.865 8.18 6.839 9.504.5.092.682-.217.682-.483 0-.237-.008-.868-.013-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.53 1.032 1.53 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.029-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0 1 12 6.844a9.59 9.59 0 0 1 2.504.337c1.909-1.296 2.747-1.027 2.747-1.027.546 1.379.202 2.398.1 2.651.64.7 1.028 1.595 1.028 2.688 0 3.848-2.339 4.695-4.566 4.943.359.309.678.92.678 1.855 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.02 10.02 0 0 0 22 12.017C22 6.484 17.522 2 12 2Z"/>
+            </svg>
+            <span data-i18n="hero.github">GitHub</span>
+          </a>
+        </div>
+
+        <dl class="hero__stats" aria-label="Ключевые показатели Exschool">
+          <div class="stat-pill">
+            <dt data-i18n="stats.uiLabel">Дизайн</dt>
+            <dd>M3E · Spring</dd>
+          </div>
+          <div class="stat-pill">
+            <dt data-i18n="stats.secLabel">Сессия</dt>
+            <dd>AES-256-GCM</dd>
+          </div>
+          <div class="stat-pill">
+            <dt data-i18n="stats.srcLabel">Источник</dt>
+            <dd data-i18n="stats.srcVal">Моя школа</dd>
+          </div>
+        </dl>
+      </div>
+
+      <!-- Interactive MD3 Expressive Exschool Phone Stage -->
+      <div class="hero__stage">
+        <div class="stage-backdrop" aria-hidden="true">
+          <svg class="stage-cookie" viewBox="0 0 108 108">
+            <path fill="currentColor" d="M54.00,21.50C57.63,21.50 58.89,27.58 63.06,29.10C67.24,30.62 72.11,26.77 74.89,29.10C77.67,31.43 74.73,36.90 76.95,40.75C79.17,44.60 85.38,44.79 86.01,48.36C86.64,51.93 80.87,54.22 80.10,58.60C79.33,62.98 83.96,67.11 82.15,70.25C80.33,73.39 74.44,71.44 71.03,74.30C67.63,77.16 68.52,83.30 65.12,84.54C61.71,85.78 58.45,80.50 54.00,80.50C49.55,80.50 46.29,85.78 42.88,84.54C39.48,83.30 40.37,77.16 36.97,74.30C33.56,71.44 27.67,73.39 25.85,70.25C24.04,67.11 28.67,62.98 27.90,58.60C27.13,54.22 21.36,51.93 21.99,48.36C22.62,44.79 28.83,44.60 31.05,40.75C33.27,36.90 30.33,31.43 33.11,29.10C35.89,26.77 40.76,30.62 44.94,29.10C49.11,27.58 50.37,21.50 54.00,21.50Z"/>
+          </svg>
+        </div>
+
+        <div class="stage-column">
+          <div class="demo-phone" role="region" aria-label="Интерактивный макет приложения Exschool">
+            <!-- Schedule View -->
+            <div class="phone-view is-active" id="phoneViewSchedule">
+              <div class="phone-top-row">
+                <h3 class="phone-view-title" data-i18n="phone.schedTitle">Расписание</h3>
+                <button type="button" class="phone-circle-btn" id="phoneRefreshBtn" aria-label="Обновить данные" title="Обновить">
+                  <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M21 12a9 9 0 1 1-3-6.7L21 8"></path>
+                    <path d="M21 3v5h-5"></path>
+                  </svg>
+                </button>
+              </div>
+
+              <div class="phone-day-card">
+                <button type="button" class="phone-arrow-btn" id="phonePrevDay" aria-label="Предыдущий день">‹</button>
+                <div class="phone-day-card__meta">
+                  <strong id="phoneDayLabel">среда, 23 декабря</strong>
+                  <span id="phoneDaySub" data-i18n="phone.today">Сегодня</span>
+                </div>
+                <button type="button" class="phone-arrow-btn" id="phoneNextDay" aria-label="Следующий день">›</button>
+              </div>
+
+              <div class="phone-day-chips" id="phoneDayChips" role="group" aria-label="Дни недели"></div>
+
+              <div class="phone-lesson-list" id="phoneLessonList" aria-live="polite"></div>
+            </div>
+
+            <!-- Homework View -->
+            <div class="phone-view" id="phoneViewHomework" hidden>
+              <div class="phone-top-row">
+                <h3 class="phone-view-title" data-i18n="phone.hwTitle">Домашние задания</h3>
+                <span class="phone-count-pill" id="phoneHwCounter">0/3</span>
+              </div>
+
+              <div class="phone-chips" role="group" aria-label="Фильтр заданий">
+                <button type="button" class="phone-chip" data-hw-filter="done" data-i18n="phone.hwDone">Готовые</button>
+                <button type="button" class="phone-chip is-active" data-hw-filter="all" data-i18n="phone.hwAll">На день</button>
+                <button type="button" class="phone-chip" data-hw-filter="todo" data-i18n="phone.hwTodo">Осталось</button>
+              </div>
+
+              <div class="phone-hw-list" id="phoneHwList" aria-live="polite"></div>
+            </div>
+
+            <!-- Marks View -->
+            <div class="phone-view" id="phoneViewMarks" hidden>
+              <div class="phone-top-row">
+                <h3 class="phone-view-title" data-i18n="phone.marksTitle">Оценки</h3>
+              </div>
+
+              <div class="phone-gpa-card">
+                <div>
+                  <span class="phone-gpa-card__label" data-i18n="phone.avgLabel">Средний балл</span>
+                  <strong class="phone-gpa-card__val" id="phoneGpaVal">4.53</strong>
+                  <span class="phone-gpa-card__count" id="phoneGpaCount">Всего оценок: 41</span>
+                </div>
+                <button type="button" class="phone-weights-pill is-active" id="phoneWeightsToggle" aria-pressed="true" data-i18n="phone.weightsBtn">Веса</button>
+              </div>
+
+              <div class="phone-seg-group" role="group" aria-label="Режим отображения оценок">
+                <button type="button" class="phone-seg is-active" data-marks-tab="subjects" data-i18n="phone.marksSubj">Предметы</button>
+                <button type="button" class="phone-seg" data-marks-tab="date" data-i18n="phone.marksDate">По дате</button>
+                <button type="button" class="phone-seg" data-marks-tab="final" data-i18n="phone.marksFinal">Итоговые</button>
+              </div>
+
+              <div class="phone-marks-list" id="phoneMarksList"></div>
+            </div>
+
+            <!-- Settings View -->
+            <div class="phone-view" id="phoneViewSettings" hidden>
+              <h3 class="phone-view-title" data-i18n="phone.settingsTitle">Настройки</h3>
+
+              <div class="phone-profile-card">
+                <div class="phone-avatar" aria-hidden="true">У</div>
+                <div class="phone-profile-card__info">
+                  <strong data-i18n="phone.profileName">Демо-профиль</strong>
+                  <span class="phone-class-pill" data-i18n="phone.profileClass">10 класс</span>
+                </div>
+              </div>
+
+              <div class="phone-settings-card">
+                <div class="phone-attend-row">
+                  <div class="phone-attend-icon" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                      <rect x="3" y="4" width="18" height="18" rx="3"></rect>
+                      <line x1="16" y1="2" x2="16" y2="6"></line>
+                      <line x1="8" y1="2" x2="8" y2="6"></line>
+                      <line x1="3" y1="10" x2="21" y2="10"></line>
+                    </svg>
+                  </div>
+                  <div class="phone-attend-meta">
+                    <strong data-i18n="phone.attendTitle">Посещаемость</strong>
+                    <span data-i18n="phone.attendDesc">Пропуски по неделям и дням</span>
+                  </div>
+                  <span class="phone-badge-count">4</span>
+                </div>
+              </div>
+
+              <div class="phone-settings-card">
+                <span class="phone-settings-label" data-i18n="phone.themeLabel">Оформление</span>
+                <div class="phone-seg-group" role="group" aria-label="Выбор темы">
+                  <button type="button" class="phone-seg" data-theme-pick="system" data-i18n="phone.themeSys">Системная</button>
+                  <button type="button" class="phone-seg" data-theme-pick="light" data-i18n="phone.themeLight">Светлая</button>
+                  <button type="button" class="phone-seg" data-theme-pick="dark" data-i18n="phone.themeDark">Тёмная</button>
+                </div>
+
+                <label class="phone-switch-row" for="phoneNavLabelsSwitch">
+                  <div>
+                    <strong data-i18n="phone.labelsTitle">Подписи в нижней панели</strong>
+                    <span data-i18n="phone.labelsDesc">Название активной вкладки</span>
+                  </div>
+                  <input type="checkbox" id="phoneNavLabelsSwitch" class="m3-switch-input" checked>
+                  <span class="m3-switch-track" aria-hidden="true"><span class="m3-switch-thumb"></span></span>
+                </label>
+
+                <label class="phone-switch-row" for="phoneHapticsSwitch">
+                  <div>
+                    <strong data-i18n="phone.hapticsTitle">Вибрация</strong>
+                    <span data-i18n="phone.hapticsDesc">Тактильный отклик на нажатия</span>
+                  </div>
+                  <input type="checkbox" id="phoneHapticsSwitch" class="m3-switch-input" checked>
+                  <span class="m3-switch-track" aria-hidden="true"><span class="m3-switch-thumb"></span></span>
+                </label>
+              </div>
+            </div>
+
+            <!-- Copy toast inside mockup -->
+            <div class="phone-toast" id="phoneToast" role="status" aria-live="polite" hidden></div>
+
+            <!-- Expressive Floating Nav Bar -->
+            <nav class="expressive-nav" id="expressiveNav" aria-label="Навигация внутри превью Exschool">
+              <button type="button" class="exp-nav-item is-active" data-phone-tab="schedule" aria-pressed="true" aria-label="Уроки">
+                <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <rect x="3" y="4" width="18" height="18" rx="3"></rect>
+                  <line x1="16" y1="2" x2="16" y2="6"></line>
+                  <line x1="8" y1="2" x2="8" y2="6"></line>
+                  <line x1="3" y1="10" x2="21" y2="10"></line>
+                </svg>
+                <span class="exp-nav-label" data-i18n="phone.navSchedule">Уроки</span>
+              </button>
+              <button type="button" class="exp-nav-item" data-phone-tab="homework" aria-pressed="false" aria-label="ДЗ">
+                <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path>
+                  <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path>
+                </svg>
+                <span class="exp-nav-label" data-i18n="phone.navHw">ДЗ</span>
+              </button>
+              <button type="button" class="exp-nav-item" data-phone-tab="marks" aria-pressed="false" aria-label="Оценки">
+                <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon>
+                </svg>
+                <span class="exp-nav-label" data-i18n="phone.navMarks">Оценки</span>
+              </button>
+              <button type="button" class="exp-nav-item" data-phone-tab="settings" aria-pressed="false" aria-label="Ещё">
+                <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <circle cx="12" cy="12" r="3"></circle>
+                  <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h.09A1.65 1.65 0 0 0 10 3.09V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v.09a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+                </svg>
+                <span class="exp-nav-label" data-i18n="phone.navSettings">Ещё</span>
+              </button>
+            </nav>
+          </div>
+
+          <!-- Palette Switcher Bar (Default: exact Theme.kt palette) -->
+          <div class="accent-bar" role="group" aria-label="Палитра предпросмотра Exschool">
+            <span class="accent-bar__label" data-i18n="accent.label">Палитра:</span>
+            <button type="button" class="accent-swatch is-active" data-palette-pick="terracotta" title="Терракота" aria-label="Терракота" aria-pressed="true" style="--swatch:#C85A00"></button>
+            <button type="button" class="accent-swatch" data-palette-pick="sky" title="Небо" aria-label="Небо" aria-pressed="false" style="--swatch:#00639B"></button>
+            <button type="button" class="accent-swatch" data-palette-pick="sage" title="Шалфей" aria-label="Шалфей" aria-pressed="false" style="--swatch:#3D6A43"></button>
+            <button type="button" class="accent-swatch" data-palette-pick="berry" title="Ягода" aria-label="Ягода" aria-pressed="false" style="--swatch:#9A3864"></button>
+            <span class="accent-bar__name" id="paletteName">Терракота</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Features Bento Grid -->
+    <section class="section" id="features" aria-labelledby="features-title">
+      <div class="section__head">
+        <span class="section__kicker" data-i18n="features.kicker">Возможности</span>
+        <h2 id="features-title" class="section__title" data-i18n="features.title">
+          Всё важное из дневника — быстро и с характером M3E
+        </h2>
+        <p class="section__lead" data-i18n="features.lead">
+          Exschool заменяет тяжёлый веб-интерфейс на нативный Kotlin-клиент с мгновенным кэшем, пружинными анимациями и честной защитой данных.
+        </p>
+      </div>
+
+      <div class="bento-grid">
+        <article class="m3-card m3-card--highlight">
+          <div class="m3-card__badge">
+            <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M12 3l1.9 5.8L20 10l-6.1 1.2L12 17l-1.9-5.8L4 10l6.1-1.2L12 3z"></path>
+            </svg>
+          </div>
+          <h3 class="m3-card__title" data-i18n="features.m3eTitle">Material 3 Expressive и пружинная физика</h3>
+          <p class="m3-card__text" data-i18n="features.m3eText">
+            Построено на <code>MaterialExpressiveTheme</code> с <code>MotionScheme.expressive()</code>, динамическими цветами <strong>Material You</strong> (Android 12+), светлой / тёмной / системной темой и плавающей капсульной панелью навигации <code>ExpressiveFloatingNavBar</code>.
+          </p>
+          <div class="chip-row">
+            <span class="m3-chip">MotionScheme.expressive()</span>
+            <span class="m3-chip">Material You</span>
+            <span class="m3-chip">ExpressiveFloatingNavBar</span>
+          </div>
+        </article>
+
+        <article class="m3-card">
+          <div class="m3-card__badge">
+            <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <rect x="3" y="4" width="18" height="18" rx="3"></rect>
+              <line x1="16" y1="2" x2="16" y2="6"></line>
+              <line x1="8" y1="2" x2="8" y2="6"></line>
+              <line x1="3" y1="10" x2="21" y2="10"></line>
+            </svg>
+          </div>
+          <h3 class="m3-card__title" data-i18n="features.schedTitle">Расписание уроков</h3>
+          <p class="m3-card__text" data-i18n="features.schedText">
+            Плавный свайп между днями (<code>HorizontalPager</code>), выбор недели и даты, подробная карточка урока с кабинетом, темой, учителем, оценками и домашним заданием.
+          </p>
+        </article>
+
+        <article class="m3-card">
+          <div class="m3-card__badge">
+            <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M9 11l3 3L22 4"></path>
+              <path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"></path>
+            </svg>
+          </div>
+          <h3 class="m3-card__title" data-i18n="features.hwTitle">Домашние задания с морфингом</h3>
+          <p class="m3-card__text" data-i18n="features.hwText">
+            Отметка выполнения с морфингом формы карточки, дедупликация повторяющегося текста, быстрое копирование в одно касание, вложения и уютное пустое состояние для свободных дней.
+          </p>
+        </article>
+
+        <article class="m3-card">
+          <div class="m3-card__badge">
+            <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon>
+            </svg>
+          </div>
+          <h3 class="m3-card__title" data-i18n="features.marksTitle">Оценки и точные веса</h3>
+          <p class="m3-card__text" data-i18n="features.marksText">
+            Связанная <code>ButtonGroup</code> для переключения «Предметы / По дате / Итоговые», цветовая кодировка и расчёт среднего балла с учётом коэффициентов (<code>×1.5</code>, <code>×2</code>, <code>×3</code>).
+          </p>
+        </article>
+
+        <article class="m3-card">
+          <div class="m3-card__badge">
+            <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="12" cy="12" r="9"></circle>
+              <polyline points="12 7 12 12 15 15"></polyline>
+            </svg>
+          </div>
+          <h3 class="m3-card__title" data-i18n="features.attendTitle">Посещаемость и пропуски</h3>
+          <p class="m3-card__text" data-i18n="features.attendText">
+            Отдельный раздел в <strong>Настройках</strong> со сводкой пропусков, группировкой по неделям и дням, временем уроков, причиной отсутствия и понятными бейджами <code>УП</code> / <code>Н</code>.
+          </p>
+        </article>
+
+        <article class="m3-card m3-card--wide">
+          <div class="m3-card__badge">
+            <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
+            </svg>
+          </div>
+          <h3 class="m3-card__title" data-i18n="features.secTitle">Вход через Госуслуги и шифрование AES-256-GCM</h3>
+          <p class="m3-card__text" data-i18n="features.secText">
+            Авторизация проходит через встроенный <code>WebView</code> Госуслуг — логин и пароль не покидают официальный портал. Полученная сессия хранится исключительно локально в <strong>Android Keystore (AES-256-GCM)</strong> с отключённым облачным бэкапом (<code>allowBackup="false"</code>) и автоматическим обновлением cookie при ответах <code>401/403</code>.
+          </p>
+          <div class="chip-row">
+            <span class="m3-chip">Android Keystore</span>
+            <span class="m3-chip">AES-256-GCM</span>
+            <span class="m3-chip">allowBackup="false"</span>
+            <span class="m3-chip" data-i18n="features.secChip">Только INTERNET</span>
+          </div>
+        </article>
+
+        <article class="m3-card">
+          <div class="m3-card__badge">
+            <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <ellipse cx="12" cy="5" rx="9" ry="3"></ellipse>
+              <path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3"></path>
+              <path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"></path>
+            </svg>
+          </div>
+          <h3 class="m3-card__title" data-i18n="features.cacheTitle">Кэш и быстрый старт</h3>
+          <p class="m3-card__text" data-i18n="features.cacheText">
+            Локальное кэширование расписания, заданий и оценок через <code>DiaryCache</code> открывает дневник мгновенно, даже если сервер временно недоступен или связь нестабильна.
+          </p>
+        </article>
+
+        <article class="m3-card">
+          <div class="m3-card__badge">
+            <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M2 12h3l2-6 4 12 3-9 2 3h6"></path>
+            </svg>
+          </div>
+          <h3 class="m3-card__title" data-i18n="features.hapticsTitle">Тактильный отклик (AppHaptics)</h3>
+          <p class="m3-card__text" data-i18n="features.hapticsText">
+            Централизованная вибрация на панели навигации, кнопках, отметке ДЗ, карточках и свайпах между днями — с удобным выключателем в <strong>Настройках</strong>.
+          </p>
+        </article>
+
+        <article class="m3-card">
+          <div class="m3-card__badge">
+            <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <rect x="4" y="4" width="16" height="16" rx="5"></rect>
+              <circle cx="12" cy="12" r="3"></circle>
+            </svg>
+          </div>
+          <h3 class="m3-card__title" data-i18n="features.iconTitle">Адаптивная иконка Android 13+</h3>
+          <p class="m3-card__text" data-i18n="features.iconText">
+            Фирменная оранжевая форма <em>Cookie</em> с голубым учебником и отдельным <code>&lt;monochrome&gt;</code>-слоем с вырезом <code>evenOdd</code> для <strong>Themed Icons</strong>.
+          </p>
+        </article>
+      </div>
+    </section>
+
+    <!-- Interactive Lab: Screenshots, Weighted GPA Calculator & Stack -->
+    <section class="section" id="lab" aria-labelledby="lab-title">
+      <div class="section__head">
+        <span class="section__kicker" data-i18n="lab.kicker">Интерактивный обзор</span>
+        <h2 id="lab-title" class="section__title" data-i18n="lab.title">
+          Экраны приложения, калькулятор оценок и архитектура
+        </h2>
+        <p class="section__lead" data-i18n="lab.lead">
+          Переключайте вкладки ниже, чтобы осмотреть реальные скриншоты в светлой и тёмной темах, посчитать средний балл с весами и изучить стек проекта.
+        </p>
+      </div>
+
+      <div class="lab-tabs" role="tablist" aria-label="Разделы обзора Exschool">
+        <button type="button" class="lab-tab is-active" data-tab="screens" role="tab" aria-selected="true" aria-controls="panel-screens" id="tab-screens" data-i18n="lab.tabScreens">Экраны M3E</button>
+        <button type="button" class="lab-tab" data-tab="calc" role="tab" aria-selected="false" aria-controls="panel-calc" id="tab-calc" data-i18n="lab.tabCalc">Калькулятор оценок</button>
+        <button type="button" class="lab-tab" data-tab="arch" role="tab" aria-selected="false" aria-controls="panel-arch" id="tab-arch" data-i18n="lab.tabArch">Стек и код</button>
+      </div>
+
+      <!-- Tab Panel 1: Real Theme-Aware Sanitized Screenshots -->
+      <div class="lab-panel is-active" id="panel-screens" role="tabpanel" aria-labelledby="tab-screens">
+        <p class="shots-note" data-i18n="shots.lead">
+          Нажмите на любой экран, чтобы открыть его в полном размере. Скриншоты автоматически переключаются между светлой и тёмной темой сайта (личные данные, школа, город и имена учителей скрыты, строка состояния удалена).
+        </p>
+        <div class="screenshots-grid">
+          <figure class="shot-card">
+            <button type="button" class="shot-card__trigger" data-shot-index="0" aria-label="Увеличить скриншот расписания">
+              <div class="device-frame">
+                <img src="assets/screenshots/screen-schedule-light.webp" alt="Экран расписания уроков Exschool со временем уроков, чипами дней недели, оценкой и плавающей панелью навигации" width="438" height="1024" loading="lazy">
+              </div>
+            </button>
+            <figcaption class="shot-card__caption">
+              <strong data-i18n="shots.s0Title">Расписание уроков</strong>
+              <span data-i18n="shots.s0Desc">Навигация по неделям, чипы дней, время уроков, бейдж полученной оценки и плавающий навбар.</span>
+            </figcaption>
+          </figure>
+
+          <figure class="shot-card">
+            <button type="button" class="shot-card__trigger" data-shot-index="1" aria-label="Увеличить скриншот домашних заданий">
+              <div class="device-frame">
+                <img src="assets/screenshots/screen-homeworks-light.webp" alt="Экран домашних заданий Exschool с фильтрами, сроками сдачи, чекбоксами и кнопками копирования" width="438" height="1024" loading="lazy">
+              </div>
+            </button>
+            <figcaption class="shot-card__caption">
+              <strong data-i18n="shots.s1Title">Домашние задания</strong>
+              <span data-i18n="shots.s1Desc">Фильтры «Готовые / На день / Задано / Завтра», даты выдачи и сдачи, чекбокс и кнопка быстрого копирования.</span>
+            </figcaption>
+          </figure>
+
+          <figure class="shot-card">
+            <button type="button" class="shot-card__trigger" data-shot-index="2" aria-label="Увеличить скриншот оценок">
+              <div class="device-frame">
+                <img src="assets/screenshots/screen-marks-light.webp" alt="Экран оценок Exschool с карточкой среднего балла, кнопкой «Веса», переключением режимов и цветными оценками по предметам" width="438" height="1024" loading="lazy">
+              </div>
+            </button>
+            <figcaption class="shot-card__caption">
+              <strong data-i18n="shots.s2Title">Оценки и веса</strong>
+              <span data-i18n="shots.s2Desc">Сводный средний балл, переключатель «Веса», режимы «Предметы / По дате / Итоговые» и весовые бейджи ×1.5, ×2, ×3.</span>
+            </figcaption>
+          </figure>
+
+          <figure class="shot-card">
+            <button type="button" class="shot-card__trigger" data-shot-index="3" aria-label="Увеличить скриншот настроек">
+              <div class="device-frame">
+                <img src="assets/screenshots/screen-settings-light.webp" alt="Экран настроек Exschool с посещаемостью, выбором темы, динамическими цветами, подписями в панели, вибрацией и входом через Госуслуги" width="438" height="1024" loading="lazy">
+              </div>
+            </button>
+            <figcaption class="shot-card__caption">
+              <strong data-i18n="shots.s3Title">Настройки и аккаунт</strong>
+              <span data-i18n="shots.s3Desc">Сводка посещаемости, тема, динамические цвета Material You, подписи в навбаре, вибрация и обновление входа.</span>
+            </figcaption>
+          </figure>
+        </div>
+      </div>
+
+      <!-- Tab Panel 2: Interactive Weighted Grade Calculator -->
+      <div class="lab-panel" id="panel-calc" role="tabpanel" aria-labelledby="tab-calc" hidden>
+        <div class="calc-lab">
+          <div class="calc-lab__controls">
+            <h3 class="m3-card__title" data-i18n="calc.title">Калькулятор среднего балла (как в CookieUtils.kt)</h3>
+            <p class="m3-card__text" data-i18n="calc.desc">
+              Выберите предмет-пример или соберите свой список оценок с весами — калькулятор считает взвешенное и обычное среднее по точной формуле приложения.
+            </p>
+
+            <div class="calc-group">
+              <span class="calc-label" data-i18n="calc.presetsLabel">Примеры предметов</span>
+              <div class="segmented-row" id="calcPresets" role="group" aria-label="Примеры оценок">
+                <button type="button" class="seg-btn is-active" data-calc-preset="algebra">Алгебра и НМА</button>
+                <button type="button" class="seg-btn" data-calc-preset="english">Англ. яз.</button>
+                <button type="button" class="seg-btn" data-calc-preset="biology">Биология</button>
+                <button type="button" class="seg-btn" data-calc-preset="geo">География</button>
+              </div>
+            </div>
+
+            <div class="calc-group">
+              <span class="calc-label" data-i18n="calc.addLabel">Добавить оценку и вес</span>
+              <div class="calc-add-row">
+                <div class="calc-weight-row" role="group" aria-label="Вес оценки">
+                  <button type="button" class="seg-btn is-active" data-weight="1">×1</button>
+                  <button type="button" class="seg-btn" data-weight="1.5">×1.5</button>
+                  <button type="button" class="seg-btn" data-weight="2">×2</button>
+                  <button type="button" class="seg-btn" data-weight="3">×3</button>
+                </div>
+                <div class="calc-grade-btns">
+                  <button type="button" class="grade-add-btn grade-add-btn--5" data-add-grade="5">+5</button>
+                  <button type="button" class="grade-add-btn grade-add-btn--4" data-add-grade="4">+4</button>
+                  <button type="button" class="grade-add-btn grade-add-btn--3" data-add-grade="3">+3</button>
+                  <button type="button" class="grade-add-btn grade-add-btn--2" data-add-grade="2">+2</button>
+                </div>
+              </div>
+            </div>
+
+            <div class="calc-group">
+              <div class="calc-chips-head">
+                <span class="calc-label" data-i18n="calc.listLabel">Текущие оценки (нажмите, чтобы удалить)</span>
+                <button type="button" class="text-link-btn" id="calcClearBtn" data-i18n="calc.clearBtn">Очистить</button>
+              </div>
+              <div class="calc-marks-pool" id="calcMarksPool" aria-live="polite"></div>
+            </div>
+          </div>
+
+          <div class="calc-lab__result">
+            <div class="scope-header">
+              <strong>CookieUtils.weightedAverage()</strong>
+              <label class="inline-toggle" for="calcUseWeights">
+                <input type="checkbox" id="calcUseWeights" checked>
+                <span data-i18n="calc.useWeights">Учитывать веса</span>
+              </label>
+            </div>
+
+            <div class="calc-score-hero">
+              <div>
+                <span class="calc-score-hero__label" id="calcModeLabel" data-i18n="calc.weightedLabel">Средневзвешенный балл</span>
+                <strong class="calc-score-hero__val" id="calcMainAvg">4.16</strong>
+              </div>
+              <span class="calc-target-badge" id="calcCountBadge">11 оценок</span>
+            </div>
+
+            <div class="calc-kv-grid">
+              <div class="calc-kv">
+                <span data-i18n="calc.noWeightLabel">Без весов</span>
+                <strong id="calcPlainAvg">4.18</strong>
+              </div>
+              <div class="calc-kv">
+                <span data-i18n="calc.sumWeightLabel">Сумма весов</span>
+                <strong id="calcWeightSum">19.0</strong>
+              </div>
+            </div>
+
+            <div class="calc-goal-box" id="calcGoalBox">
+              <span data-i18n="calc.goalTitle">Сколько пятёрок (×1) до цели</span>
+              <div class="calc-goal-pills" id="calcGoalPills"></div>
+            </div>
+
+            <p class="scope-notes" data-i18n="calc.note">
+              Все вычисления выполняются локально в браузере и точно повторяют формулу из Exschool: Σ(оценка × вес) / Σ(вес).
+            </p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Tab Panel 3: Tech Stack, Structure & Permissions -->
+      <div class="lab-panel" id="panel-arch" role="tabpanel" aria-labelledby="tab-arch" hidden>
+        <div class="arch-grid">
+          <div class="arch-card">
+            <h3 class="m3-card__title" data-i18n="arch.stackTitle">Технологический стек</h3>
+            <div class="table-wrap">
+              <table class="stack-table">
+                <thead>
+                  <tr>
+                    <th data-i18n="arch.colLayer">Слой</th>
+                    <th data-i18n="arch.colTech">Технология</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td data-i18n="arch.lLang">Язык</td>
+                    <td>Kotlin <code>2.4.21</code> (JVM 17)</td>
+                  </tr>
+                  <tr>
+                    <td data-i18n="arch.lUi">Интерфейс</td>
+                    <td>Jetpack Compose <code>2026.11.01</code>, Material 3 Expressive</td>
+                  </tr>
+                  <tr>
+                    <td data-i18n="arch.lNet">Сеть и JSON</td>
+                    <td>Retrofit <code>3.0.0</code>, Gson <code>2.15.0</code>, OkHttp <code>5.5.1</code></td>
+                  </tr>
+                  <tr>
+                    <td data-i18n="arch.lAsync">Асинхронность</td>
+                    <td>Coroutines <code>1.11.0</code>, Lifecycle <code>2.11.1</code>, Activity Compose <code>1.13.0</code></td>
+                  </tr>
+                  <tr>
+                    <td data-i18n="arch.lCrypto">Безопасность</td>
+                    <td>Android Keystore <code>AES-256-GCM</code> (<code>SessionStore</code>)</td>
+                  </tr>
+                  <tr>
+                    <td data-i18n="arch.lTest">Тестирование</td>
+                    <td>JUnit <code>4.13.2</code></td>
+                  </tr>
+                  <tr>
+                    <td>Android SDK</td>
+                    <td><code>minSdk 24</code> · <code>targetSdk 37</code> · <code>compileSdk 37.1</code> · AGP <code>9.5.1</code></td>
+                  </tr>
+                  <tr>
+                    <td>Package</td>
+                    <td><code>com.semyqofu.exschool</code> · <code>v1.0.0</code></td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="arch-card">
+            <h3 class="m3-card__title" data-i18n="arch.treeTitle">Модульная структура</h3>
+            <pre class="code-tree"><code>app/src/main/java/com/semyqofu/exschool/
+├── MainActivity.kt          # Edge-to-edge &amp; launch
+├── data/
+│   ├── api/                 # MySchoolApi &amp; DTO
+│   ├── auth/                # SessionStore (AES-256-GCM)
+│   │                        # SessionRefresher
+│   ├── cache/               # DiaryCache (offline snapshot)
+│   └── DiaryRepository.kt   # Sync &amp; refresh pipeline
+├── domain/
+│   ├── CookieUtils.kt       # Weighted GPA &amp; cookies
+│   ├── DateUtils.kt         # Weeks &amp; Russian formatting
+│   ├── HomeworkCleaner.kt   # Deduplication helper
+│   └── Models.kt            # Lesson, Homework, Mark
+└── ui/
+    ├── DiaryViewModel.kt    # Unified app state
+    ├── theme/               # M3E Theme &amp; 8dp Spacing
+    ├── components/          # ExpressiveFloatingNavBar,
+    │                        # AppHaptics, GradePill
+    └── schedule/ homeworks/ marks/ settings/ login/</code></pre>
+
+            <h4 class="arch-sub" data-i18n="arch.permsTitle">Разрешения Android</h4>
+            <div class="chip-row">
+              <span class="m3-chip"><code>INTERNET</code></span>
+              <span class="m3-chip"><code>allowBackup="false"</code></span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Download & Build Banner -->
+    <section class="section" id="download" aria-labelledby="download-title">
+      <div class="download-banner">
+        <div class="download-banner__info">
+          <span class="section__kicker section__kicker--on-container" data-i18n="dl.kicker">Скачать и собрать</span>
+          <h2 id="download-title" class="download-banner__title" data-i18n="dl.title">
+            Попробуйте Exschool на Android
+          </h2>
+          <p class="download-banner__text" data-i18n="dl.text">
+            Проверьте последний релиз на GitHub или соберите APK локально. Вход выполняется напрямую через официальную форму Госуслуг для дневника «Моя школа».
+          </p>
+
+          <div class="download-banner__meta">
+            <span class="meta-pill" data-latest-version>v1.0.0</span>
+            <span class="meta-pill">Android 7.0+ (API 24)</span>
+            <span class="meta-pill">Kotlin · Jetpack Compose</span>
+            <span class="meta-pill">com.semyqofu.exschool</span>
+          </div>
+
+          <div class="download-banner__actions">
+            <a class="md-btn md-btn--filled md-btn--xl" id="apkDownloadBtn" href="https://github.com/semyqofu/exschool/releases/latest/download/app-release.apk" download="app-release.apk">
+              <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                <polyline points="7 10 12 15 17 10"></polyline>
+                <line x1="12" y1="15" x2="12" y2="3"></line>
+              </svg>
+              <span data-i18n="dl.cta">Скачать app-release.apk</span>
+            </a>
+
+            <button type="button" class="md-btn md-btn--surface md-btn--xl" id="copyBuildBtn">
+              <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <rect x="9" y="9" width="13" height="13" rx="2"></rect>
+                <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+              </svg>
+              <span id="copyBuildLabel" data-i18n="dl.copyBtn">Копировать команду сборки</span>
+            </button>
+
+            <a class="md-btn md-btn--outlined md-btn--xl" href="https://github.com/semyqofu/exschool" target="_blank" rel="noopener noreferrer">
+              <span data-i18n="dl.repoBtn">Исходный код</span>
+            </a>
+          </div>
+        </div>
+
+        <ol class="install-steps" aria-label="Как собрать и запустить Exschool">
+          <li>
+            <span class="step-num">1</span>
+            <div>
+              <strong data-i18n="dl.step1Title">Клонируйте репозиторий</strong>
+              <p><code>git clone https://github.com/semyqofu/exschool.git</code></p>
+            </div>
+          </li>
+          <li>
+            <span class="step-num">2</span>
+            <div>
+              <strong data-i18n="dl.step2Title">Запустите тесты и сборку</strong>
+              <p data-i18n="dl.step2Text">Выполните <code>./gradlew testDebugUnitTest assembleDebug</code> (нужен JDK 17+ и Android SDK API 37).</p>
+            </div>
+          </li>
+          <li>
+            <span class="step-num">3</span>
+            <div>
+              <strong data-i18n="dl.step3Title">Войдите через Госуслуги</strong>
+              <p data-i18n="dl.step3Text">Авторизуйтесь во встроенном WebView «Моя школа» — сессия зашифруется через Android Keystore (AES-256-GCM).</p>
+            </div>
+          </li>
+        </ol>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="site-footer__inner">
+      <div class="site-footer__brand">
+        <img src="assets/favicon.svg" alt="" width="24" height="24">
+        <span>Exschool · Material 3 Expressive</span>
+      </div>
+      <div class="site-footer__links">
+        <a href="https://github.com/semyqofu/exschool" target="_blank" rel="noopener noreferrer" data-i18n="footer.repo">Репозиторий</a>
+        <a href="https://github.com/semyqofu/exschool/releases/latest" target="_blank" rel="noopener noreferrer" data-i18n="footer.releases">Релизы</a>
+        <a href="https://github.com/semyqofu/exschool/blob/main/README.md" target="_blank" rel="noopener noreferrer" data-i18n="footer.readme">Документация</a>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Native HTML Dialog Lightbox for Screenshots -->
+  <dialog class="lightbox" id="lightbox" aria-labelledby="lightboxTitle">
+    <div class="lightbox__surface">
+      <div class="lightbox__header">
+        <div>
+          <h3 id="lightboxTitle" class="lightbox__title"></h3>
+          <p id="lightboxDesc" class="lightbox__desc"></p>
+        </div>
+        <button type="button" class="md-icon-btn" id="lightboxClose" aria-label="Закрыть">
+          <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <line x1="18" y1="6" x2="6" y2="18"></line>
+            <line x1="6" y1="6" x2="18" y2="18"></line>
+          </svg>
+        </button>
+      </div>
+      <div class="lightbox__media">
+        <button type="button" class="md-icon-btn lightbox__nav" id="lightboxPrev" aria-label="Предыдущий скриншот">
+          <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <polyline points="15 18 9 12 15 6"></polyline>
+          </svg>
+        </button>
+        <img id="lightboxImg" src="" alt="" width="438" height="1024">
+        <button type="button" class="md-icon-btn lightbox__nav" id="lightboxNext" aria-label="Следующий скриншот">
+          <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <polyline points="9 18 15 12 9 6"></polyline>
+          </svg>
+        </button>
+      </div>
+    </div>
+  </dialog>
+
+  <script src="app.js?v=1"></script>
+</body>
+</html>
